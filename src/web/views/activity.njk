@@ -1,0 +1,43 @@
+{% extends "layout.njk" %}
+{% block content %}
+<section class="card">
+  <h1>Activity</h1>
+  <p class="hint">Actions only — message content is never recorded. Retained 90 days.</p>
+
+  <form method="get" action="/activity" class="filters">
+    <select name="client">
+      <option value="">All clients</option>
+      {% for c in clients %}<option value="{{ c.id }}" {% if filters.client == c.id | string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <select name="account">
+      <option value="">All accounts</option>
+      {% for a in accounts %}<option value="{{ a.alias }}" {% if filters.account == a.alias %}selected{% endif %}>{{ a.alias }}</option>{% endfor %}
+    </select>
+    <select name="status">
+      <option value="">Any status</option>
+      {% for s in ["success", "error", "denied"] %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="small">Filter</button>
+  </form>
+
+  <table>
+    <thead><tr><th>When (UTC)</th><th>Client</th><th>Action</th><th>Account</th><th>Status</th><th>Results</th><th>ms</th><th>Error</th></tr></thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td>{{ e.createdAt.toISOString() }}</td>
+        <td>{{ e.clientName }}</td>
+        <td>{{ e.action }}</td>
+        <td>{{ e.accountAlias or "—" }}</td>
+        <td>{% if e.status == 'success' %}<span class="ok">success</span>{% elif e.status == 'denied' %}<span class="warn">denied</span>{% else %}<span class="error-text">error</span>{% endif %}</td>
+        <td>{{ e.resultCount if e.resultCount !== null else "" }}</td>
+        <td>{{ e.durationMs if e.durationMs !== null else "" }}</td>
+        <td>{{ e.errorCategory or "" }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8">No activity yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+# Caddy configuration for Multi-Account MCP.
+# Replace mailmcp.example.com with your domain; Caddy obtains and renews
+# Let's Encrypt certificates automatically.
+
+mailmcp.example.com {
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+
+	reverse_proxy 127.0.0.1:8080
+}

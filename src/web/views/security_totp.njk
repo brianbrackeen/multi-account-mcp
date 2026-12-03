@@ -1,0 +1,23 @@
+{% extends "layout.njk" %}
+{% block content %}
+<section class="card narrow">
+  <h1>Replace your authenticator</h1>
+  <p>Scan this <strong>new</strong> QR code with your authenticator app, then
+  enter the 6-digit code it shows. Your current authenticator keeps working
+  until the new one is verified — nothing changes if you close this page.</p>
+  <p class="qr"><img src="{{ qr }}" alt="New TOTP enrollment QR code"></p>
+  <details>
+    <summary>Can’t scan? Enter the key manually</summary>
+    <p><code class="copyable">{{ secret }}</code></p>
+  </details>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" action="/security/totp">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <label>6-digit code from the NEW entry
+      <input name="code" inputmode="numeric" pattern="[0-9]{6}" required autofocus autocomplete="one-time-code">
+    </label>
+    <button type="submit">Verify and replace</button>
+    <a href="/security" style="margin-left:1rem">Cancel</a>
+  </form>
+</section>
+{% endblock %}

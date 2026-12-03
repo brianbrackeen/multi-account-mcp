@@ -1,0 +1,21 @@
+{% extends "layout.njk" %}
+{% block content %}
+<section class="card narrow">
+  <h1>Enroll your authenticator</h1>
+  <p>Scan this QR code with 1Password, Google Authenticator, or any TOTP app,
+  then enter the 6-digit code it shows.</p>
+  <p class="qr"><img src="{{ qr }}" alt="TOTP enrollment QR code"></p>
+  <details>
+    <summary>Can’t scan? Enter the key manually</summary>
+    <p><code class="copyable">{{ secret }}</code></p>
+  </details>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" action="/setup/totp">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <label>6-digit code
+      <input name="code" inputmode="numeric" pattern="[0-9]{6}" required autofocus autocomplete="one-time-code">
+    </label>
+    <button type="submit">Verify and finish setup</button>
+  </form>
+</section>
+{% endblock %}

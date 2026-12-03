@@ -1,0 +1,93 @@
+{% extends "layout.njk" %}
+{% block content %}
+<section class="card">
+  <h1>Accounts</h1>
+  {% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  {% if accounts.length %}
+  <table>
+    <thead><tr><th>Alias</th><th>Provider</th><th>Email</th><th>Services</th><th>Mail access</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for a in accounts %}
+      <tr>
+        <td><strong>{{ a.alias }}</strong></td>
+        <td>{{ a.provider }}</td>
+        <td class="muted">{{ a.email }}</td>
+        <td>{% for s in a.services %}<span class="chip">{{ s }}</span>{% endfor %}</td>
+        <td>{% for c in a.mailCapabilities %}<span class="chip">{{ c }}</span>{% endfor %}</td>
+        <td>
+          {% if a.status == 'connected' %}<span class="ok">● Connected</span>
+          {% elif a.status == 'needs_reconnect' %}<span class="warn">● Needs reconnection</span>
+          {% else %}<span class="muted">● Disconnected</span>{% endif %}
+        </td>
+        <td class="actions">
+          {% if a.status != 'disconnected' %}
+          <form method="post" action="/accounts/{{ a.id }}/test" class="inline">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <button type="submit" class="small">Test</button>
+          </form>
+          <a href="/accounts/{{ a.id }}/alias">Rename</a>
+          <form method="post" action="/accounts/{{ a.id }}/disconnect" class="inline">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <button type="submit" class="small danger">Disconnect</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No accounts connected yet.</p>
+  {% endif %}
+
+  <h2>Connect a Google account</h2>
+  {% if googleConfigured %}
+  <form method="post" action="/accounts/google/connect">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <fieldset>
+      <legend>Mail access to request</legend>
+      <label class="check"><input type="checkbox" name="cap_read" checked disabled> Read (always)</label>
+      <label class="check"><input type="checkbox" name="cap_draft"> Create drafts</label>
+      <label class="check"><input type="checkbox" name="cap_modify"> Modify (archive, labels, read/unread, trash)</label>
+      <label class="check"><input type="checkbox" name="cap_send"> Send</label>
+    </fieldset>
+    <fieldset>
+      <legend>Other services</legend>
+      <label class="check"><input type="checkbox" name="cap_calendar_read"> Calendar (read)</label>
+      <label class="check"><input type="checkbox" name="cap_calendar_write"> Calendar (create/manage events)</label>
+      <label class="check"><input type="checkbox" name="cap_drive_read"> Drive &amp; Docs (read)</label>
+    </fieldset>
+    <button type="submit">Connect with Google</button>
+  </form>
+  <p class="hint">You can start read-only and add access later — reconnecting
+  with more boxes checked upgrades the account (Google will ask you to approve
+  only what’s new).</p>
+  {% else %}
+  <p class="hint">Configure your Google OAuth app in <a href="/settings">Settings</a> first.</p>
+  {% endif %}
+
+  <h2>Connect a Microsoft account</h2>
+  {% if microsoftConfigured %}
+  <form method="post" action="/accounts/microsoft/connect">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <fieldset>
+      <legend>Mail access to request</legend>
+      <label class="check"><input type="checkbox" name="cap_read" checked disabled> Read (always)</label>
+      <label class="check"><input type="checkbox" name="cap_draft"> Create drafts</label>
+      <label class="check"><input type="checkbox" name="cap_modify"> Modify (archive, read/unread, trash)</label>
+      <label class="check"><input type="checkbox" name="cap_send"> Send</label>
+    </fieldset>
+    <fieldset>
+      <legend>Other services</legend>
+      <label class="check"><input type="checkbox" name="cap_calendar_read"> Calendar (read)</label>
+      <label class="check"><input type="checkbox" name="cap_calendar_write"> Calendar (create/manage events)</label>
+    </fieldset>
+    <button type="submit">Connect with Microsoft</button>
+  </form>
+  {% else %}
+  <p class="hint">Configure your Microsoft OAuth app in <a href="/settings">Settings</a> first.</p>
+  {% endif %}
+</section>
+{% endblock %}

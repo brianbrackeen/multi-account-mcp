@@ -1,0 +1,40 @@
+{% extends "layout.njk" %}
+{% block content %}
+<section class="card">
+  <h1>“{{ name }}” is ready</h1>
+  <p><strong>This token is shown once and never again.</strong> If you lose it,
+  revoke the connection and create a new one.</p>
+  <p class="token"><code class="copyable block">{{ token }}</code></p>
+
+  <h2>Claude Code</h2>
+  <p>Run this once (user scope makes it available in every project):</p>
+  <pre class="copyable">claude mcp add --transport http --scope user accounts {{ mcpUrl }} \
+  --header "Authorization: Bearer {{ token }}"</pre>
+
+  <h2>Codex</h2>
+  <p>Add to <code>~/.codex/config.toml</code>:</p>
+  <pre class="copyable">[mcp_servers.accounts]
+url = "{{ mcpUrl }}"
+http_headers = { "Authorization" = "Bearer {{ token }}" }</pre>
+  <p class="hint">Or use <code>codex mcp add</code> if your Codex version provides it.</p>
+
+  <h2>Any other MCP client</h2>
+  <pre class="copyable" data-copy="{{ mcpUrl }}">Endpoint:       {{ mcpUrl }}   (Streamable HTTP)
+Authentication: Authorization: Bearer &lt;token above&gt;</pre>
+
+  <h2>Then just ask</h2>
+  <p>No commands to learn — once the client is configured, talk about your
+  accounts by alias:</p>
+  <ul class="examples">
+    <li>“List my email accounts.”</li>
+    <li>“Search all my accounts for unread email from today.”</li>
+    <li>“Find me a free hour Thursday across all my calendars.”</li>
+    <li>“Give me my daily brief.”</li>
+  </ul>
+
+  <form method="post" action="/clients/token/ack">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <button type="submit">I’ve stored the token — done</button>
+  </form>
+</section>
+{% endblock %}

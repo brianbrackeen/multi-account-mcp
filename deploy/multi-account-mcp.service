@@ -1,0 +1,28 @@
+[Unit]
+Description=Multi-Account MCP
+After=network.target
+# Stays inactive until the application has been cloned and built.
+ConditionPathExists=/opt/multi-account-mcp/app/dist/server.js
+
+[Service]
+Type=simple
+User=mamcp
+Group=mamcp
+WorkingDirectory=/opt/multi-account-mcp/app
+EnvironmentFile=/etc/multi-account-mcp/env
+ExecStart=/usr/bin/node dist/server.js
+Restart=on-failure
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/multi-account-mcp/data
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

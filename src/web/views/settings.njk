@@ -1,0 +1,167 @@
+{% extends "layout.njk" %}
+{% block content %}
+<section class="card">
+  <h1>Settings</h1>
+  {% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  <h2>Google OAuth app {% if googleConfigured %}<span class="ok">configured</span>{% else %}<span class="warn">not configured</span>{% endif %}</h2>
+  <p class="hint">One-time, ~10 minutes. One app connects <em>all</em> your Google accounts
+  (personal Gmail and any Workspace accounts). Follow the steps in order.</p>
+
+  <details class="step" {% if not googleConfigured %}open{% endif %}>
+    <summary><span class="step-num">1</span> Create a Google Cloud project</summary>
+    <ol>
+      <li>Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com/projectcreate</a> (sign in with any of your Google accounts — it doesn’t matter which; this account just “owns” the app).</li>
+      <li><strong>Project name:</strong> anything, e.g. <code>Multi-Account MCP</code> → click <strong>Create</strong>.</li>
+      <li>Wait for the notification, then make sure this project is selected in the picker at the top of the page.</li>
+    </ol>
+  </details>
+
+  <details class="step">
+    <summary><span class="step-num">2</span> Enable the APIs</summary>
+    <ol>
+      <li>Left menu → <strong>APIs &amp; Services</strong> → <strong>Library</strong>.</li>
+      <li>Search <code>Gmail API</code> → open it → click <strong>Enable</strong>.</li>
+      <li>Repeat for <code>Google Calendar API</code> and <code>Google Drive API</code> if you’ll connect calendars/documents.</li>
+    </ol>
+    <p class="tip">Enable the plain <strong>Gmail API</strong> — not any “MCP”-branded listing. This server talks to Google’s standard APIs.</p>
+  </details>
+
+  <details class="step">
+    <summary><span class="step-num">3</span> Configure the consent screen</summary>
+    <ol>
+      <li>Left menu → <strong>APIs &amp; Services</strong> → <strong>OAuth consent screen</strong> (Google redirects you into “Google Auth Platform” — that’s expected).</li>
+      <li>If prompted to get started: <strong>App name</strong> = <code>Multi-Account MCP</code>, <strong>User support email</strong> = your email.</li>
+      <li><strong>Audience / User type:</strong> choose <strong>External</strong>. (Not Internal — Internal only works inside one Workspace org.)</li>
+      <li>Contact email = your email → <strong>Create</strong> / <strong>Finish</strong>. Skip any optional branding fields.</li>
+    </ol>
+  </details>
+
+  <details class="step">
+    <summary><span class="step-num">4</span> Publish the app (don’t skip!)</summary>
+    <ol>
+      <li>Still in Google Auth Platform: click <strong>Audience</strong> in the left nav.</li>
+      <li>Next to <strong>Publishing status: Testing</strong>, click <strong>Publish app</strong> → <strong>Confirm</strong>.</li>
+      <li>Status now reads <strong>In production</strong>. Ignore any “prepare for verification” prompts — you never submit for verification for personal use.</li>
+    </ol>
+    <p class="tip">If the app stays in <em>Testing</em>, Google silently expires every connection after 7 days and you’ll have to reconnect all accounts weekly. This is the #1 setup mistake.</p>
+  </details>
+
+  <details class="step">
+    <summary><span class="step-num">5</span> Create the OAuth client (ID + secret)</summary>
+    <ol>
+      <li>In Google Auth Platform’s left nav, click <strong>Clients</strong> → <strong>+ Create client</strong>.<br>
+        <span class="hint">(Old console path does the same thing: APIs &amp; Services → Credentials → + Create credentials → OAuth client ID.)</span></li>
+      <li><strong>Application type:</strong> <code>Web application</code>. <strong>Name:</strong> anything.</li>
+      <li>Under <strong>Authorized redirect URIs</strong> click <strong>+ Add URI</strong> and paste exactly:<br>
+        <code class="copyable">{{ googleRedirectUri }}</code></li>
+      <li>Click <strong>Create</strong>. A dialog shows your <strong>Client ID</strong> (ends in <code>.apps.googleusercontent.com</code>) and <strong>Client secret</strong> — copy both.</li>
+    </ol>
+  </details>
+
+  <details class="step">
+    <summary><span class="step-num">6</span> Paste the credentials below</summary>
+    <p>Enter the Client ID and Client Secret in the form under these steps and save. Then go to
+    <a href="/accounts">Accounts</a> and connect your first Google account. When Google shows
+    “Google hasn’t verified this app”, click <strong>Advanced → Go to Multi-Account MCP (unsafe)</strong> —
+    expected for a personal app; you’re approving your own software.</p>
+  </details>
+
+  <details class="step">
+    <summary><span class="step-num">7</span> Workspace accounts only: trust the app (if blocked)</summary>
+    <p>If connecting a Google Workspace account fails with “admin approval required” or “app blocked”:</p>
+    <ol>
+      <li>Open <a href="https://admin.google.com/" target="_blank" rel="noopener">admin.google.com</a> for that Workspace (as its admin).</li>
+      <li><strong>Security → Access and data control → API controls → Manage third-party app access</strong>.</li>
+      <li><strong>Add app → OAuth app name or client ID</strong> → paste your <strong>Client ID</strong> → select the app → set access to <strong>Trusted</strong>.</li>
+      <li>Repeat in each Workspace org you own, then retry the connection (bonus: trusted apps skip the unverified warning).</li>
+    </ol>
+  </details>
+
+  <form method="post" action="/settings/google">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <label>Client ID
+      <input name="client_id" required placeholder="xxxxx.apps.googleusercontent.com">
+    </label>
+    <label>Client Secret {% if googleConfigured %}<span class="hint">(stored encrypted — enter again only to replace)</span>{% endif %}
+      <input name="client_secret" type="password" required autocomplete="off">
+    </label>
+    <button type="submit">Save Google credentials</button>
+  </form>
+
+  <h2>Microsoft OAuth app {% if microsoftConfigured %}<span class="ok">configured</span>{% else %}<span class="warn">not configured</span>{% endif %}</h2>
+  <p class="hint">One-time, ~10 minutes. One app registration connects all your Microsoft 365
+  and Outlook.com accounts.</p>
+
+  <details class="step" {% if not microsoftConfigured %}open{% endif %}>
+    <summary><span class="step-num">1</span> Open App registrations</summary>
+    <ol>
+      <li>Go to <a href="https://entra.microsoft.com/" target="_blank" rel="noopener">entra.microsoft.com</a> and sign in with the Microsoft account that will own the app (a work account from one of your M365 tenants is the safe choice).</li>
+      <li>In the left nav: <strong>Applications</strong> → <strong>App registrations</strong>.<br>
+        <span class="hint">(Can’t find it? The same page exists at portal.azure.com → search “App registrations”.)</span></li>
+      <li>Click <strong>+ New registration</strong> at the top.</li>
+    </ol>
+  </details>
+
+  <details class="step">
+    <summary><span class="step-num">2</span> Register the app — the account-types choice matters</summary>
+    <ol>
+      <li><strong>Name:</strong> <code>Multi-Account MCP</code> (users see this on the consent screen).</li>
+      <li><strong>Supported account types:</strong> choose the third option —<br>
+        <em>“Accounts in any organizational directory (Any Microsoft Entra ID tenant – Multitenant) <strong>and</strong> personal Microsoft accounts (e.g. Skype, Xbox)”</em>.<br>
+        <span class="hint">This is what lets one app cover multiple M365 tenants plus Outlook.com, and it matches Tenant = <code>common</code> below.</span></li>
+      <li><strong>Redirect URI:</strong> in the dropdown pick <strong>Web</strong> (not SPA!), then paste exactly:<br>
+        <code class="copyable">{{ microsoftRedirectUri }}</code></li>
+      <li>Click <strong>Register</strong>.</li>
+    </ol>
+  </details>
+
+  <details class="step">
+    <summary><span class="step-num">3</span> Copy the Application (client) ID</summary>
+    <ol>
+      <li>You land on the app’s <strong>Overview</strong> page.</li>
+      <li>Copy <strong>Application (client) ID</strong> (a UUID like <code>1a2b3c4d-…</code>).<br>
+        <span class="hint">Not “Directory (tenant) ID” — you don’t need that one.</span></li>
+    </ol>
+  </details>
+
+  <details class="step">
+    <summary><span class="step-num">4</span> Create a client secret — copy the VALUE, not the ID</summary>
+    <ol>
+      <li>Left nav of the app: <strong>Manage</strong> → <strong>Certificates &amp; secrets</strong>.</li>
+      <li>Under <strong>Client secrets</strong> click <strong>+ New client secret</strong>.</li>
+      <li>Description: anything. <strong>Expires:</strong> pick the longest offered (usually 24 months) → <strong>Add</strong>.</li>
+      <li>The new row shows two columns: <strong>Value</strong> and <strong>Secret ID</strong>. Copy <strong>Value</strong> — <em>immediately</em>, it’s hidden forever once you leave this page.</li>
+    </ol>
+    <p class="tip">Pasting the <em>Secret ID</em> instead of the <em>Value</em> is the #1 Microsoft setup mistake — connections will fail with “invalid client secret”. Also: diary the expiry; when the secret expires you create a new one here and re-save it below.</p>
+  </details>
+
+  <details class="step">
+    <summary><span class="step-num">5</span> Paste the credentials below</summary>
+    <p>Application (client) ID and the secret <strong>Value</strong> go in the form; leave
+    <strong>Tenant</strong> as <code>common</code> (matches the account-types choice in step 2).
+    No API permissions need to be added in Entra — this server requests delegated Mail/Calendar
+    permissions at connect time and each account consents on its own sign-in screen.</p>
+    <p>Then connect accounts under <a href="/accounts">Accounts</a>. For M365 work accounts, the
+    consent screen lists the requested permissions — click <strong>Accept</strong>. If a tenant
+    requires admin consent, sign in as that tenant’s admin and tick
+    <em>“Consent on behalf of your organization”</em>, or grant admin consent under Entra →
+    Enterprise applications.</p>
+  </details>
+
+  <form method="post" action="/settings/microsoft">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <label>Application (client) ID
+      <input name="client_id" required placeholder="1a2b3c4d-....">
+    </label>
+    <label>Client Secret (the Value column)
+      <input name="client_secret" type="password" required autocomplete="off">
+    </label>
+    <label>Tenant <span class="hint">("common" for any account; or "organizations", "consumers", or a specific tenant ID/domain)</span>
+      <input name="tenant" value="{{ microsoftTenant }}">
+    </label>
+    <button type="submit">Save Microsoft credentials</button>
+  </form>
+</section>
+{% endblock %}

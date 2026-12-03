@@ -1,0 +1,56 @@
+{% extends "layout.njk" %}
+{% block content %}
+<section class="card">
+  <h1>Edit “{{ client.name }}”</h1>
+  {% if client.authType == 'oauth' %}
+  <p class="hint">This is an OAuth grant for <code>{{ client.oauthClientId }}</code>.
+  Removing permissions or accounts applies immediately; added permissions take
+  effect at the app’s next token refresh (within 30 minutes) — then use the
+  app’s Refresh action so it sees any newly available tools.</p>
+  {% else %}
+  <p class="hint">Changes apply immediately to the existing token — nothing to
+  reconfigure on the client machine. The token itself is never shown again;
+  if it’s lost, revoke and create a new connection.</p>
+  {% endif %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  <form method="post" action="/clients/{{ client.id }}/edit">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <label>Name
+      <input name="name" value="{{ client.name }}" required>
+    </label>
+    <fieldset>
+      <legend>Permissions</legend>
+      {% for p in permissions %}
+      <label class="check">
+        <input type="checkbox" name="permissions" value="{{ p }}" {% if p in client.permissions %}checked{% endif %}>
+        {{ permissionLabels[p] }} <span class="hint">({{ p }})</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <fieldset>
+      <legend>Account access</legend>
+      {% if client.authType == 'oauth' %}
+      <input type="hidden" name="account_scope" value="selected">
+      <p class="hint">OAuth grants only see the accounts ticked here.</p>
+      {% else %}
+      <label class="check"><input type="radio" name="account_scope" value="all" {% if client.allowed === null %}checked{% endif %}> All accounts (including ones connected later)</label>
+      <label class="check"><input type="radio" name="account_scope" value="selected" {% if client.allowed !== null %}checked{% endif %}> Only selected:</label>
+      {% endif %}
+      {% for a in accounts %}
+      <label class="check indent"><input type="checkbox" name="accounts" value="{{ a.id }}" {% if client.allowed !== null and a.id in client.allowed %}checked{% endif %}> {{ a.alias }} ({{ a.provider }})</label>
+      {% endfor %}
+    </fieldset>
+    <fieldset>
+      <legend>Expiration {% if client.expiresAt %}<span class="hint">(currently {{ client.expiresAt.toISOString().slice(0, 10) }})</span>{% else %}<span class="hint">(currently never)</span>{% endif %}</legend>
+      <label class="check"><input type="radio" name="expiry_mode" value="keep" checked> Keep current</label>
+      <label class="check"><input type="radio" name="expiry_mode" value="never"> Never expire</label>
+      <label class="check"><input type="radio" name="expiry_mode" value="days"> Expire after
+        <input name="expires_days" type="number" min="1" value="90" style="width:6rem; display:inline-block; margin-left:0.4rem"> days from now
+      </label>
+    </fieldset>
+    <button type="submit">Save changes</button>
+    <a href="/clients" style="margin-left:1rem">Cancel</a>
+  </form>
+</section>
+{% endblock %}

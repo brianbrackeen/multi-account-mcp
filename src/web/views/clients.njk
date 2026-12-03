@@ -1,0 +1,87 @@
+{% extends "layout.njk" %}
+{% block content %}
+<section class="card">
+  <h1>MCP Connections</h1>
+  {% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <p class="hint">Endpoint: <code class="copyable">{{ mcpUrl }}</code></p>
+
+  {% if clients.length %}
+  <table>
+    <thead><tr><th>Name</th><th>Permissions</th><th>Accounts</th><th>Last used</th><th>Expires</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for c in clients %}
+      <tr>
+        <td><strong>{{ c.name }}</strong>{% if c.authType == 'oauth' %} <span class="chip" title="{{ c.oauthClientId }}">OAuth</span>{% endif %}</td>
+        <td class="perm-cell">{% for p in c.permissions %}<span class="chip">{{ p }}</span>{% endfor %}</td>
+        <td>{% if c.allowed === null %}all{% else %}{{ c.allowed.length }} selected{% endif %}</td>
+        <td>{% if c.lastUsedAt %}{{ c.lastUsedAt.toISOString() }}{% else %}never{% endif %}</td>
+        <td>{% if c.expiresAt %}{{ c.expiresAt.toISOString().slice(0, 10) }}{% else %}—{% endif %}</td>
+        <td>{% if c.revokedAt %}<span class="muted">Revoked</span>{% else %}<span class="ok">Active</span>{% endif %}</td>
+        <td class="actions">
+          {% if not c.revokedAt %}
+          <a href="/clients/{{ c.id }}/edit">Edit</a>
+          <form method="post" action="/clients/{{ c.id }}/revoke" class="inline">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <button type="submit" class="small danger">Revoke</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No AI clients connected yet.</p>
+  {% endif %}
+
+  {% if clients.length %}
+  <h2>How to use it</h2>
+  <p>Once a client is connected, just talk to it about your accounts by alias —
+  it discovers the tools on its own. Try:</p>
+  <ul class="examples">
+    <li>“List my email accounts.”</li>
+    <li>“Search all my accounts for unread email from today.”</li>
+    <li>“Search my <em>work</em> account for messages from Sam this week.”</li>
+    <li>“Open that thread and draft a reply saying I’ll review it Friday.” <span class="hint">(the reply is always drafted from the mailbox that received the message)</span></li>
+    <li>“Find anything about the hosting contract.” <span class="hint">(searches mail, documents, and events at once)</span></li>
+    <li>“Find me a free hour Thursday afternoon across all my calendars.”</li>
+    <li>“Put a 30-minute call with Sam on my <em>side-business</em> calendar tomorrow at 10am.”</li>
+    <li>“Give me my daily brief.” <span class="hint">(unread mail + today’s events, every account)</span></li>
+  </ul>
+  <p class="hint">Each connection only sees the permissions and accounts granted
+  above — drafting works out of the box, sending requires the mail.send
+  permission, and every action lands in the <a href="/activity">Activity</a> log.</p>
+  {% endif %}
+
+  <h2>Create a connection</h2>
+  <form method="post" action="/clients">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <label>Name <span class="hint">(which client/device is this for?)</span>
+      <input name="name" required placeholder="Claude Code — laptop">
+    </label>
+    <fieldset>
+      <legend>Permissions</legend>
+      {% for p in permissions %}
+      <label class="check">
+        <input type="checkbox" name="permissions" value="{{ p }}"
+          {% if p in ["mail.accounts.read", "mail.search", "mail.read"] %}checked{% endif %}>
+        {{ permissionLabels[p] }} <span class="hint">({{ p }})</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <fieldset>
+      <legend>Account access</legend>
+      <label class="check"><input type="radio" name="account_scope" value="all" checked> All accounts (including ones connected later)</label>
+      <label class="check"><input type="radio" name="account_scope" value="selected"> Only selected:</label>
+      {% for a in accounts %}
+      <label class="check indent"><input type="checkbox" name="accounts" value="{{ a.id }}"> {{ a.alias }} ({{ a.provider }})</label>
+      {% endfor %}
+    </fieldset>
+    <label>Expires after <span class="hint">(days; 0 = never)</span>
+      <input name="expires_days" type="number" min="0" value="0">
+    </label>
+    <button type="submit">Create connection</button>
+  </form>
+</section>
+{% endblock %}

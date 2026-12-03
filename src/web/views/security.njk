@@ -1,0 +1,62 @@
+{% extends "layout.njk" %}
+{% block content %}
+<section class="card">
+  <h1>Security</h1>
+  {% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
+
+  <h2>Multi-factor authentication</h2>
+  <p>TOTP: <strong>{{ "Enabled" if mfaEnabled else "Not enrolled" }}</strong></p>
+  <p>Recovery codes remaining: <strong>{{ recoveryRemaining }}</strong></p>
+  <p>
+    <a href="/security/totp"><button type="button" class="small">Replace authenticator</button></a>
+  </p>
+  <p class="hint">Replacing generates a new QR code to scan (e.g. new phone or
+  password manager). The current authenticator keeps working until the new one
+  is verified. Recovery codes are unaffected.</p>
+  <form method="post" action="/security/recovery/regenerate">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <button type="submit" class="small">Regenerate recovery codes</button>
+  </form>
+  <p class="hint">Regenerating invalidates all previous codes. Both actions
+  require recent authentication.</p>
+
+  <h2>Sessions</h2>
+  <p>Active sessions: <strong>{{ sessionCount }}</strong></p>
+  <form method="post" action="/security/sessions/logout-others">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <button type="submit">Log out other sessions</button>
+  </form>
+
+  <h2>Change password</h2>
+  {% if passwordError %}<p class="error">{{ passwordError }}</p>{% endif %}
+  <form method="post" action="/security/password">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <label>Current password
+      <input name="current_password" type="password" required autocomplete="current-password">
+    </label>
+    <label>New password
+      <input name="new_password" type="password" required minlength="12" autocomplete="new-password">
+    </label>
+    <label>Confirm new password
+      <input name="new_password_confirm" type="password" required minlength="12" autocomplete="new-password">
+    </label>
+    <button type="submit">Change password</button>
+  </form>
+
+  <h2>Recent security events</h2>
+  <table>
+    <thead><tr><th>When (UTC)</th><th>Event</th><th>IP</th></tr></thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td>{{ e.createdAt.toISOString() }}</td>
+        <td>{{ e.type }}</td>
+        <td>{{ e.ip }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3">No events yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

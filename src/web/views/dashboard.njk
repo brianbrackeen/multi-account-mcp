@@ -1,0 +1,57 @@
+{% extends "layout.njk" %}
+{% block content %}
+<section class="card">
+  <h1>Dashboard</h1>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Connected accounts</div>
+      <div class="stat-value">{{ connectionCount }}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">MCP endpoint</div>
+      <div class="stat-value">{{ mcpStatus }}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Version</div>
+      <div class="stat-value">{{ version }}</div>
+    </div>
+  </div>
+
+  {% if accounts.length %}
+  <h2>Accounts</h2>
+  <table>
+    <thead><tr><th>Alias</th><th>Provider</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for a in accounts %}
+      <tr>
+        <td><strong>{{ a.alias }}</strong></td>
+        <td>{{ a.provider }}</td>
+        <td>{% if a.status == 'connected' %}<span class="ok">Connected</span>{% else %}<span class="warn">Needs reconnection</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="hint">Connect your first account under <a href="/accounts">Accounts</a>
+  (configure your OAuth apps in <a href="/settings">Settings</a> first), then
+  create an AI client under <a href="/clients">MCP</a>.</p>
+  {% endif %}
+
+  {% if recentActivity.length %}
+  <h2>Recent activity</h2>
+  <table>
+    <thead><tr><th>When (UTC)</th><th>Action</th><th>Account</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for e in recentActivity %}
+      <tr>
+        <td>{{ e.createdAt.toISOString() }}</td>
+        <td>{{ e.action }}</td>
+        <td>{{ e.accountAlias or "—" }}</td>
+        <td>{{ e.status }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

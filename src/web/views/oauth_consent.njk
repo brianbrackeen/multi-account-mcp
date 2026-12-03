@@ -1,0 +1,73 @@
+{% extends "layout.njk" %}
+{% block content %}
+<section class="card">
+  <h1>Allow {{ pending.clientName }} to use your accounts?</h1>
+  <p><strong>{{ pending.clientName }}</strong> is asking for access to this
+  Multi-Account MCP server.</p>
+  <ul class="hint">
+    <li>Application ID: <code>{{ pending.clientId }}</code></li>
+    <li>You will be returned to: <code>{{ redirectHost }}</code></li>
+  </ul>
+  <p class="notice">Only continue if you started connecting from {{ pending.clientName }} just now.
+  If you didn’t, click <strong>Deny</strong>.</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  <form method="post" action="/oauth/authorize/decision">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <input type="hidden" name="request_id" value="{{ pending.id }}">
+
+    <label>Grant name <span class="hint">(how it appears under MCP Connections)</span>
+      <input name="name" value="{{ selected.name }}" required maxlength="80">
+    </label>
+
+    <fieldset>
+      <legend>Permissions</legend>
+      <p class="hint">Only read access is pre-selected. Drafting, sending, calendars and
+      documents are off unless you tick them.</p>
+      {% for p in permissions %}
+      <label class="check">
+        <input type="checkbox" name="permissions" value="{{ p.id }}" {% if p.id in selected.permissions %}checked{% endif %}>
+        {{ p.label }} <span class="hint">({{ p.id }})</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+
+    <fieldset>
+      <legend>Accounts</legend>
+      <p class="hint">Tick each account this app may see. Accounts you connect later are
+      <strong>not</strong> added automatically.</p>
+      {% for a in accounts %}
+      <label class="check">
+        <input type="checkbox" name="accounts" value="{{ a.id }}" {% if a.id in selected.accounts %}checked{% endif %}>
+        <strong>{{ a.alias }}</strong> — {{ a.email }} <span class="hint">({{ a.provider }}; {{ a.services | join(", ") }})</span>
+      </label>
+      {% else %}
+      <p class="error">No connected accounts yet. Connect accounts first.</p>
+      {% endfor %}
+    </fieldset>
+
+    <fieldset>
+      <legend>Grant expires</legend>
+      {% for e in expiryChoices %}
+      <label class="check"><input type="radio" name="expires" value="{{ e }}" {% if e == selected.expires %}checked{% endif %}>
+        In {{ e }} days</label>
+      {% endfor %}
+    </fieldset>
+
+    {% if otherGrants.length %}
+    <fieldset>
+      <legend>Existing grants for this app</legend>
+      <label class="check"><input type="checkbox" name="revoke_others" value="1" checked>
+        Revoke my other active grants for this app:
+        {% for g in otherGrants %}<span class="chip">{{ g.name }}</span>{% endfor %}
+      </label>
+    </fieldset>
+    {% endif %}
+
+    <p class="hint">You can revoke this grant at any time under MCP Connections;
+    revoking stops access and token refresh immediately.</p>
+    <button type="submit" name="decision" value="approve">Allow</button>
+    <button type="submit" name="decision" value="deny" class="danger" formnovalidate>Deny</button>
+  </form>
+</section>
+{% endblock %}

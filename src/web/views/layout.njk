@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · Multi-Account MCP</title>
+  <link rel="stylesheet" href="/static/styles.css?v={{ assetVersion }}">
+  <script src="/static/copy.js?v={{ assetVersion }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">Multi-Account&nbsp;MCP</div>
+    {% if authenticated %}
+    <nav>
+      <a href="/" class="{{ 'active' if currentPath == '/' else '' }}">Dashboard</a>
+      <a href="/accounts" class="{{ 'active' if currentPath.startsWith('/accounts') else '' }}">Accounts</a>
+      <a href="/clients" class="{{ 'active' if currentPath.startsWith('/clients') else '' }}">MCP</a>
+      <a href="/activity" class="{{ 'active' if currentPath.startsWith('/activity') else '' }}">Activity</a>
+      <a href="/security" class="{{ 'active' if currentPath.startsWith('/security') else '' }}">Security</a>
+      <a href="/settings" class="{{ 'active' if currentPath.startsWith('/settings') else '' }}">Settings</a>
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+        <button type="submit" class="link-button">Sign out</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

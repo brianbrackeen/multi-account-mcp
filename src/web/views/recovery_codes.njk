@@ -1,0 +1,15 @@
+{% extends "layout.njk" %}
+{% block content %}
+<section class="card narrow">
+  <h1>Save your recovery codes</h1>
+  <p><strong>These are shown once and never again.</strong> Store them in your
+  password manager. Each code signs you in once if you lose your authenticator.</p>
+  <ul class="codes copyable">
+    {% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}
+  </ul>
+  <form method="post" action="/recovery-codes/ack">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <button type="submit">I’ve saved them — continue</button>
+  </form>
+</section>
+{% endblock %}
