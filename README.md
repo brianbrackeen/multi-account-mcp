@@ -71,6 +71,24 @@ See **[docs/QUICKSTART.md](docs/QUICKSTART.md)**. In short: run
 `multi-account-mcp` systemd service, then finish setup in the browser. Updating,
 backups and restore are in [deploy/README.md](deploy/README.md).
 
+### Try it locally with npx
+
+The server is also published to npm as `multi-account-mcp-server`. To look
+around on your own machine before setting up a server:
+
+```bash
+export ENCRYPTION_KEY="$(openssl rand -base64 32)"
+export SESSION_SECRET="$(openssl rand -base64 32)"
+npx multi-account-mcp-server
+```
+
+Then open `http://localhost:8080/setup`. The database is created in `./data`
+(set `DATA_DIR` to change that). Keep the two secrets: the encryption key is
+needed to read the stored account tokens. The server listens on localhost
+only, so anything beyond a local trial needs the reverse proxy and HTTPS
+described in the quick start, and Google and Microsoft sign-in need the
+OAuth apps described there too.
+
 ## Security model
 
 - **Single owner.** The first visit runs a setup wizard that creates one
