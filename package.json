@@ -1,9 +1,33 @@
 {
-  "name": "multi-account-mcp",
-  "version": "0.1.11",
+  "name": "multi-account-mcp-server",
+  "version": "0.1.12",
   "description": "Self-hosted multi-account workspace gateway: mail, calendars, and documents across many accounts through one secure MCP endpoint.",
+  "mcpName": "io.github.brianbrackeen/multi-account-mcp",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "gmail",
+    "google-workspace",
+    "microsoft-365",
+    "outlook",
+    "calendar",
+    "self-hosted"
+  ],
+  "homepage": "https://github.com/brianbrackeen/multi-account-mcp#readme",
   "type": "module",
   "license": "MIT",
+  "bin": {
+    "multi-account-mcp-server": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "drizzle",
+    "src/web/public",
+    "src/web/views",
+    "deploy",
+    "docs",
+    ".env.example"
+  ],
   "engines": {
     "node": ">=22"
   },
@@ -18,7 +42,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "prepublishOnly": "npm run build && npm test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
