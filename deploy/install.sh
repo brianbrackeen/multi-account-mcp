@@ -83,7 +83,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ -f "$SCRIPT_DIR/multi-account-mcp.service" ]]; then
   cp "$SCRIPT_DIR/multi-account-mcp.service" /etc/systemd/system/multi-account-mcp.service
 else
-  curl -fsSL https://raw.githubusercontent.com/c0d3p03t/multi-account-mcp/main/deploy/multi-account-mcp.service \
+  curl -fsSL https://raw.githubusercontent.com/brianbrackeen/multi-account-mcp/main/deploy/multi-account-mcp.service \
     -o /etc/systemd/system/multi-account-mcp.service
 fi
 systemctl daemon-reload
@@ -114,7 +114,7 @@ cat <<EOF
 Provisioning complete. Next, install and start the app
 (as root):
 
-  sudo -H -u mamcp git clone https://github.com/c0d3p03t/multi-account-mcp.git $BASE/app
+  sudo -H -u mamcp git clone https://github.com/brianbrackeen/multi-account-mcp.git $BASE/app
   cd $BASE/app
   sudo -H -u mamcp npm ci
   sudo -H -u mamcp npm run build

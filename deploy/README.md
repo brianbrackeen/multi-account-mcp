@@ -17,7 +17,7 @@ pointed at it.
 
 ```bash
 ssh root@your-server
-curl -fsSL https://raw.githubusercontent.com/c0d3p03t/multi-account-mcp/main/deploy/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/brianbrackeen/multi-account-mcp/main/deploy/install.sh -o install.sh
 bash install.sh mcp.example.com
 ```
 
@@ -34,7 +34,7 @@ The unit stays inactive until `/opt/multi-account-mcp/app/dist/server.js` exists
 As root on the server:
 
 ```bash
-sudo -H -u mamcp git clone https://github.com/c0d3p03t/multi-account-mcp.git /opt/multi-account-mcp/app
+sudo -H -u mamcp git clone https://github.com/brianbrackeen/multi-account-mcp.git /opt/multi-account-mcp/app
 cd /opt/multi-account-mcp/app
 sudo -H -u mamcp npm ci
 sudo -H -u mamcp npm run build

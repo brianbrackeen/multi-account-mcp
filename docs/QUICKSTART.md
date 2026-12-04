@@ -11,7 +11,7 @@ You need: a fresh Ubuntu LTS VPS (1 GB is plenty) and a domain/subdomain
 
 ```bash
 ssh root@your-server
-curl -fsSL https://raw.githubusercontent.com/c0d3p03t/multi-account-mcp/main/deploy/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/brianbrackeen/multi-account-mcp/main/deploy/install.sh -o install.sh
 bash install.sh mcp.yourdomain.com
 ```
 
@@ -21,7 +21,7 @@ generated encryption and session secrets. It does not install the code.
 Do that next, still as root:
 
 ```bash
-sudo -H -u mamcp git clone https://github.com/c0d3p03t/multi-account-mcp.git /opt/multi-account-mcp/app
+sudo -H -u mamcp git clone https://github.com/brianbrackeen/multi-account-mcp.git /opt/multi-account-mcp/app
 cd /opt/multi-account-mcp/app
 sudo -H -u mamcp npm ci
 sudo -H -u mamcp npm run build
