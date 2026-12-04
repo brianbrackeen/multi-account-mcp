@@ -92,11 +92,18 @@ install -m 600 /dev/null /root/.backup-pass && openssl rand -base64 32 > /root/.
 ```bash
 gpg --batch --passphrase-file /root/.backup-pass -d backup.tar.gz.gpg | tar -xz
 systemctl stop multi-account-mcp
+rm -f /opt/multi-account-mcp/data/multi-account-mcp.db-wal /opt/multi-account-mcp/data/multi-account-mcp.db-shm
 cp multi-account-mcp.db /opt/multi-account-mcp/data/multi-account-mcp.db
 cp env /etc/multi-account-mcp/env
 chown mamcp:mamcp /opt/multi-account-mcp/data/multi-account-mcp.db
 systemctl start multi-account-mcp
+rm -f multi-account-mcp.db env
 ```
+
+The `rm -f` of the `-wal` and `-shm` files matters: without it SQLite replays
+the old write-ahead log over the restored database and you silently keep the
+data you were trying to roll back. The last line removes the decrypted copies,
+which contain your secrets.
 
 Test the restore path before you need it.
 
