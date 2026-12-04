@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/c0d3p03t/multi-account-mcp.git"
+    "url": "git+https://github.com/brianbrackeen/multi-account-mcp.git"
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
