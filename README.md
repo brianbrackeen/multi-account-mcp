@@ -130,6 +130,14 @@ npm run dev
 The database is created under `DATA_DIR` (default `./data`) and migrations
 run on startup.
 
+## Directory listing
+
+[![Multi-Account MCP server](https://glama.ai/mcp/servers/brianbrackeen/multi-account-mcp/badges/score.svg)](https://glama.ai/mcp/servers/brianbrackeen/multi-account-mcp)
+
+The server is listed on
+[Glama](https://glama.ai/mcp/servers/brianbrackeen/multi-account-mcp), where
+you can browse its tools and see its quality score before installing.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
