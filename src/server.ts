@@ -20,7 +20,15 @@ const server = app.listen(config.PORT, '127.0.0.1', () => {
 
 function shutdown(signal: string) {
   log.info({ signal }, 'shutting down');
-  server.close(() => process.exit(0));
+  server.close(() => {
+    // Checkpoint and close SQLite so no stale WAL file outlives the process.
+    try {
+      db.$client.close();
+    } catch (err) {
+      log.warn({ err }, 'closing database failed');
+    }
+    process.exit(0);
+  });
   setTimeout(() => process.exit(1), 10_000).unref();
 }
 process.on('SIGTERM', () => shutdown('SIGTERM'));
