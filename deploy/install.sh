@@ -28,10 +28,13 @@ apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
 
 echo "==> Base packages"
-DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl git ufw ca-certificates build-essential python3 sqlite3
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl git ufw ca-certificates gnupg openssl build-essential python3 sqlite3
 
-echo "==> Firewall (22, 80, 443 only)"
-ufw allow OpenSSH >/dev/null
+echo "==> Firewall (SSH, 80, 443 only)"
+# Allow the port sshd really listens on, so enabling the firewall cannot lock
+# you out of a server that runs SSH on a non-default port.
+SSH_PORT="$(sshd -T 2>/dev/null | awk '/^port /{print $2; exit}' || true)"
+ufw allow "${SSH_PORT:-22}/tcp" >/dev/null
 ufw allow 80/tcp >/dev/null
 ufw allow 443/tcp >/dev/null
 ufw --force enable >/dev/null
@@ -76,6 +79,10 @@ EOF
   echo "    Wrote $ENV_FILE (contains generated secrets — BACK IT UP)"
 else
   echo "    $ENV_FILE already exists, leaving it untouched"
+  if ! grep -qx "APP_URL=https://$DOMAIN" "$ENV_FILE"; then
+    echo "    WARNING: APP_URL in $ENV_FILE does not match https://$DOMAIN." >&2
+    echo "    Update it by hand, or sign-in and OAuth redirects will break." >&2
+  fi
 fi
 
 echo "==> systemd service"
@@ -106,7 +113,9 @@ $DOMAIN {
 	reverse_proxy 127.0.0.1:8080
 }
 EOF
-systemctl reload caddy
+caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1
+systemctl enable caddy >/dev/null 2>&1
+systemctl reload-or-restart caddy
 
 cat <<EOF
 
